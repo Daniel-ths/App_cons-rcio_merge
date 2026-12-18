@@ -1,0 +1,23 @@
+
+{
+  "expo": {
+    "name": "WB Consórcios",
+    "slug": "wb-consorcios-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "wbconsorcios",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false
+    }
+  }
+}
