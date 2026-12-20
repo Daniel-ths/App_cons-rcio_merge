@@ -1,323 +1,327 @@
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
+  TextInput,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
-  Animated,
-  AppState,
+  StyleSheet,
   StatusBar,
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 
-const COLORS = {
-  background: '#FFFFFF',
+const C = {
   primary: '#5426B8',
-  primaryLight: '#F0EAFE',
+  light: '#F0EAFE',
+  background: '#FFFFFF',
   text: '#24212B',
-  secondary: '#77737F',
-  border: '#E9E7ED',
-  bottom: '#FAFAFC',
+  secondary: '#88848F',
+  border: '#ECEAF0',
+  green: '#23865B',
+  greenLight: '#EAF7F0',
+  orange: '#B77B25',
+  orangeLight: '#FFF5E6',
 };
 
-export default function Dashboard() {
-  const router = useRouter();
+const influencers = [
+  {
+    id: '1',
+    name: 'Mariana Costa',
+    username: '@marianacosta',
+    indications: 12,
+    conversions: 4,
+    commission: 'R$ 1.250,00',
+    status: 'Ativo',
+  },
+  {
+    id: '2',
+    name: 'Lucas Ferreira',
+    username: '@lucasferreira',
+    indications: 8,
+    conversions: 3,
+    commission: 'R$ 850,00',
+    status: 'Ativo',
+  },
+  {
+    id: '3',
+    name: 'Ana Beatriz',
+    username: '@anabeatriz',
+    indications: 5,
+    conversions: 1,
+    commission: 'R$ 250,00',
+    status: 'Pendente',
+  },
+  {
+    id: '4',
+    name: 'Pedro Henrique',
+    username: '@pedrohenrique',
+    indications: 3,
+    conversions: 0,
+    commission: 'R$ 0,00',
+    status: 'Inativo',
+  },
+];
 
-  const [activeTab, setActiveTab] = useState('Resumo');
-  const [showValues, setShowValues] = useState(true);
+type StatusFilter = 'Todos' | 'Ativo' | 'Pendente' | 'Inativo';
 
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(18)).current;
+export default function InfluenciadoresScreen() {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<StatusFilter>('Todos');
 
-  // Animação de entrada e retorno ao aplicativo
-  useEffect(() => {
-    const animateScreen = () => {
-      opacity.setValue(0);
-      translateY.setValue(18);
+  const filteredInfluencers = useMemo(() => {
+    return influencers.filter((item) => {
+      const matchesSearch =
+        item.name.toLowerCase().includes(search.toLowerCase()) ||
+        item.username.toLowerCase().includes(search.toLowerCase());
 
-      Animated.parallel([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 650,
-          useNativeDriver: true,
-        }),
-        Animated.spring(translateY, {
-          toValue: 0,
-          speed: 1.5,
-          bounciness: 3,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    };
+      const matchesStatus =
+        filter === 'Todos' || item.status === filter;
 
-    animateScreen();
+      return matchesSearch && matchesStatus;
+    });
+  }, [search, filter]);
 
-    const subscription = AppState.addEventListener(
-      'change',
-      (state) => {
-        if (state === 'active') {
-          animateScreen();
-        }
-      }
-    );
-
-    return () => subscription.remove();
-  }, []);
-
-  const navigate = (path: string) => {
-    router.push(path as any);
+  const openInfluencer = (name: string) => {
+    Alert.alert(name, 'Detalhes do influenciador serão implementados nesta etapa.');
   };
 
-  const tabContent = {
-    Resumo: {
-      icon: 'document-text-outline' as const,
-      title: 'Tudo começa por aqui',
-      description:
-        'Acompanhe seus clientes, propostas e resultados em um só lugar.',
-      primary: 'Cadastrar cliente',
-      secondary: 'Criar proposta',
-    },
-    Propostas: {
-      icon: 'file-tray-outline' as const,
-      title: 'Nenhuma proposta encontrada',
-      description:
-        'Suas propostas aparecerão aqui para facilitar o acompanhamento das negociações.',
-      primary: 'Nova proposta',
-      secondary: 'Cadastrar cliente',
-    },
-    Análises: {
-      icon: 'analytics-outline' as const,
-      title: 'Seus resultados aparecerão aqui',
-      description:
-        'Acompanhe o desempenho das vendas, comissões e evolução da sua equipe.',
-      primary: 'Ver propostas',
-      secondary: 'Ver comissões',
-    },
+  const statusStyle = (status: string) => {
+    if (status === 'Ativo') {
+      return { backgroundColor: C.greenLight, color: C.green };
+    }
+    if (status === 'Pendente') {
+      return { backgroundColor: C.orangeLight, color: C.orange };
+    }
+    return { backgroundColor: '#F0EFF2', color: C.secondary };
   };
-
-  const content = tabContent[activeTab as keyof typeof tabContent];
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-      />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      <Animated.View
-        style={[
-          styles.animatedContainer,
-          {
-            opacity,
-            transform: [{ translateY }],
-          },
-        ]}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
       >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {/* CABEÇALHO */}
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.greeting}>Olá,</Text>
-              <Text style={styles.userName}>Warllon</Text>
-            </View>
-
-            <View style={styles.headerActions}>
-              <TouchableOpacity
-                onPress={() => setShowValues(!showValues)}
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name={showValues ? 'eye-outline' : 'eye-off-outline'}
-                  size={23}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() =>
-                  Alert.alert('Aparência', 'Modo escuro em breve.')
-                }
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name="moon-outline"
-                  size={23}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() =>
-                  Alert.alert('Ajuda', 'Central de ajuda em breve.')
-                }
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name="help-circle-outline"
-                  size={24}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => navigate('/clientes/novo')}
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name="add-circle-outline"
-                  size={26}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-            </View>
+        {/* Cabeçalho */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.overline}>WB CONSÓRCIOS</Text>
+            <Text style={styles.title}>Influenciadores</Text>
+            <Text style={styles.subtitle}>
+              Gerencie suas parcerias e indicações.
+            </Text>
           </View>
 
-          {/* ABAS SUPERIORES */}
-          <View style={styles.tabs}>
-            {['Resumo', 'Propostas', 'Análises'].map((tab) => (
+          <TouchableOpacity
+            style={styles.headerIcon}
+            onPress={() => Alert.alert('Ajuda', 'Central de ajuda em breve.')}
+          >
+            <Ionicons name="help-circle-outline" size={25} color={C.text} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Resumo */}
+        <View style={styles.summary}>
+          <View style={styles.summaryTop}>
+            <Text style={styles.summaryLabel}>
+              INFLUENCIADORES ATIVOS
+            </Text>
+            <Ionicons name="people-outline" size={23} color={C.primary} />
+          </View>
+
+          <Text style={styles.summaryValue}>24</Text>
+
+          <Text style={styles.summaryDescription}>
+            Parceiros ativos na sua rede
+          </Text>
+        </View>
+
+        {/* Indicadores */}
+        <View style={styles.metrics}>
+          <View style={styles.metric}>
+            <Ionicons name="share-social-outline" size={21} color={C.primary} />
+            <Text style={styles.metricValue}>156</Text>
+            <Text style={styles.metricLabel}>Indicações</Text>
+          </View>
+
+          <View style={styles.metricDivider} />
+
+          <View style={styles.metric}>
+            <Ionicons name="checkmark-circle-outline" size={21} color={C.primary} />
+            <Text style={styles.metricValue}>38</Text>
+            <Text style={styles.metricLabel}>Conversões</Text>
+          </View>
+
+          <View style={styles.metricDivider} />
+
+          <View style={styles.metric}>
+            <Ionicons name="wallet-outline" size={21} color={C.primary} />
+            <Text style={styles.metricValue}>R$ 5,2k</Text>
+            <Text style={styles.metricLabel}>Comissões</Text>
+          </View>
+        </View>
+
+        {/* Cadastro */}
+        <TouchableOpacity
+          style={styles.addButton}
+          activeOpacity={0.85}
+          onPress={() =>
+            Alert.alert('Novo influenciador', 'Formulário de cadastro em breve.')
+          }
+        >
+          <Ionicons name="add" size={22} color="#FFFFFF" />
+          <Text style={styles.addButtonText}>
+            Cadastrar influenciador
+          </Text>
+        </TouchableOpacity>
+
+        {/* Busca */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Seus parceiros</Text>
+          <Text style={styles.count}>
+            {filteredInfluencers.length} resultados
+          </Text>
+        </View>
+
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={20} color={C.secondary} />
+
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Buscar influenciador..."
+            placeholderTextColor="#A5A1AA"
+            value={search}
+            onChangeText={setSearch}
+          />
+
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch('')}>
+              <Ionicons name="close-circle" size={19} color={C.secondary} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Filtros */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filters}
+        >
+          {(['Todos', 'Ativo', 'Pendente', 'Inativo'] as StatusFilter[]).map(
+            (item) => (
               <TouchableOpacity
-                key={tab}
-                style={styles.tab}
-                onPress={() => setActiveTab(tab)}
+                key={item}
+                onPress={() => setFilter(item)}
+                style={[
+                  styles.filterButton,
+                  filter === item && styles.filterActive,
+                ]}
               >
                 <Text
                   style={[
-                    styles.tabText,
-                    activeTab === tab && styles.activeTabText,
+                    styles.filterText,
+                    filter === item && styles.filterTextActive,
                   ]}
                 >
-                  {tab}
+                  {item}
                 </Text>
-
-                <View
-                  style={[
-                    styles.tabIndicator,
-                    activeTab === tab && styles.activeIndicator,
-                  ]}
-                />
               </TouchableOpacity>
-            ))}
-          </View>
-
-          {/* CONTEÚDO PRINCIPAL */}
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIcon}>
-              <Ionicons
-                name={content.icon}
-                size={37}
-                color={COLORS.primary}
-              />
-            </View>
-
-            <Text style={styles.emptyTitle}>
-              {content.title}
-            </Text>
-
-            <Text style={styles.emptyDescription}>
-              {content.description}
-            </Text>
-
-            <TouchableOpacity
-              style={styles.outlineButton}
-              onPress={() => navigate('/clientes/novo')}
-            >
-              <Text style={styles.outlineButtonText}>
-                {content.primary}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => navigate('/propostas')}
-            >
-              <Text style={styles.primaryButtonText}>
-                {content.secondary}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.textButton}
-              onPress={() => navigate('/indicacoes')}
-            >
-              <Text style={styles.textButtonText}>
-                Acompanhar indicações
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={17}
-                color={COLORS.text}
-              />
-            </TouchableOpacity>
-          </View>
-
-          {/* CARD INFORMATIVO */}
-          <TouchableOpacity
-            style={styles.promoCard}
-            activeOpacity={0.9}
-            onPress={() => navigate('/comissoes')}
-          >
-            <View style={styles.promoIllustration}>
-              <Ionicons
-                name="trending-up-outline"
-                size={67}
-                color="#FFFFFF"
-              />
-            </View>
-
-            <View style={styles.promoContent}>
-              <Text style={styles.promoTitle}>
-                Acompanhe seus resultados
-              </Text>
-              <Text style={styles.promoDescription}>
-                Visualize suas vendas e acompanhe suas comissões de perto.
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          <View style={styles.footerSpace} />
+            )
+          )}
         </ScrollView>
-      </Animated.View>
 
-      {/* NAVEGAÇÃO INFERIOR */}
-      <View style={styles.bottomBar}>
-        {[
-          { title: 'Início', icon: 'home-outline', path: '/(tabs)' },
-          { title: 'Clientes', icon: 'people-outline', path: '/clientes' },
-          { title: 'Propostas', icon: 'document-text-outline', path: '/propostas' },
-          { title: 'Comissões', icon: 'wallet-outline', path: '/comissoes' },
-          { title: 'Conta', icon: 'person-outline', path: '/perfil' },
-        ].map((item, index) => (
-          <TouchableOpacity
-            key={item.title}
-            style={styles.bottomItem}
-            onPress={() => {
-              if (index === 0) return;
-              navigate(item.path);
-            }}
-          >
+        {/* Lista */}
+        {filteredInfluencers.length > 0 ? (
+          filteredInfluencers.map((item) => {
+            const badge = statusStyle(item.status);
+
+            return (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.influencerCard}
+                activeOpacity={0.75}
+                onPress={() => openInfluencer(item.name)}
+              >
+                <View style={styles.personRow}>
+                  <View style={styles.avatar}>
+                    <Ionicons
+                      name="person-outline"
+                      size={23}
+                      color={C.primary}
+                    />
+                  </View>
+
+                  <View style={styles.personInfo}>
+                    <Text style={styles.personName}>{item.name}</Text>
+                    <Text style={styles.username}>{item.username}</Text>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      { backgroundColor: badge.backgroundColor },
+                    ]}
+                  >
+                    <Text style={{ color: badge.color, fontSize: 10, fontWeight: '600' }}>
+                      {item.status}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.cardDivider} />
+
+                <View style={styles.details}>
+                  <View>
+                    <Text style={styles.detailLabel}>Indicações</Text>
+                    <Text style={styles.detailValue}>
+                      {item.indications}
+                    </Text>
+                  </View>
+
+                  <View>
+                    <Text style={styles.detailLabel}>Conversões</Text>
+                    <Text style={styles.detailValue}>
+                      {item.conversions}
+                    </Text>
+                  </View>
+
+                  <View>
+                    <Text style={styles.detailLabel}>Comissão</Text>
+                    <Text style={styles.commissionValue}>
+                      {item.commission}
+                    </Text>
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color="#AAA5B0"
+                  />
+                </View>
+              </TouchableOpacity>
+            );
+          })
+        ) : (
+          <View style={styles.empty}>
             <Ionicons
-              name={item.icon as any}
-              size={23}
-              color={index === 0 ? COLORS.primary : '#99959F'}
+              name="search-outline"
+              size={35}
+              color={C.primary}
             />
-            <Text
-              style={[
-                styles.bottomText,
-                index === 0 && styles.bottomActiveText,
-              ]}
-            >
-              {item.title}
+            <Text style={styles.emptyTitle}>
+              Nenhum influenciador encontrado
             </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+            <Text style={styles.emptyDescription}>
+              Tente outra busca ou altere o filtro.
+            </Text>
+          </View>
+        )}
+
+        <View style={{ height: 30 }} />
+      </ScrollView>
     </View>
   );
 }
@@ -325,189 +329,237 @@ export default function Dashboard() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: C.background,
   },
-  animatedContainer: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 15,
+  scroll: {
+    paddingHorizontal: 22,
+    paddingTop: 58,
   },
   header: {
-    paddingTop: 58,
-    paddingHorizontal: 25,
-    paddingBottom: 29,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  greeting: {
-    fontSize: 17,
-    color: COLORS.text,
-  },
-  userName: {
-    fontSize: 20,
-    color: COLORS.text,
-    fontWeight: '500',
-  },
-  headerActions: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 15,
+    marginBottom: 27,
   },
-  headerButton: {
-    padding: 2,
+  overline: {
+    fontSize: 10,
+    letterSpacing: 1.7,
+    fontWeight: '700',
+    color: C.primary,
+    marginBottom: 7,
   },
-  tabs: {
-    flexDirection: 'row',
-    marginHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 17,
-  },
-  tabText: {
-    fontSize: 16,
-    color: COLORS.secondary,
-  },
-  activeTabText: {
-    color: COLORS.text,
+  title: {
+    fontSize: 24,
     fontWeight: '600',
+    color: C.text,
   },
-  tabIndicator: {
-    position: 'absolute',
-    bottom: -1,
-    width: '100%',
-    height: 2,
-  },
-  activeIndicator: {
-    backgroundColor: COLORS.primary,
-  },
-  emptyState: {
-    alignItems: 'center',
-    paddingHorizontal: 30,
-    paddingTop: 52,
-    paddingBottom: 35,
-  },
-  emptyIcon: {
-    width: 86,
-    height: 86,
-    borderRadius: 43,
-    backgroundColor: COLORS.primaryLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 25,
-  },
-  emptyTitle: {
-    fontSize: 21,
-    lineHeight: 28,
-    color: COLORS.text,
-    textAlign: 'center',
-    fontWeight: '500',
-    marginBottom: 16,
-  },
-  emptyDescription: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: COLORS.secondary,
-    textAlign: 'center',
-    marginBottom: 26,
-  },
-  outlineButton: {
-    borderWidth: 1.3,
-    borderColor: COLORS.primary,
-    borderRadius: 30,
-    paddingVertical: 13,
-    paddingHorizontal: 30,
-    minWidth: 220,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  outlineButtonText: {
-    color: COLORS.text,
-    fontSize: 15,
-  },
-  primaryButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 30,
-    paddingVertical: 14,
-    paddingHorizontal: 30,
-    minWidth: 220,
-    alignItems: 'center',
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  textButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 22,
-    gap: 7,
-  },
-  textButtonText: {
-    color: COLORS.text,
-    fontSize: 14,
-  },
-  promoCard: {
-    marginHorizontal: 24,
-    marginTop: 10,
-    minHeight: 155,
-    flexDirection: 'row',
-    backgroundColor: '#D8CCFA',
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  promoIllustration: {
-    width: '37%',
-    backgroundColor: '#7445D5',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  promoContent: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 16,
-  },
-  promoTitle: {
-    color: '#33205F',
-    fontSize: 17,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  promoDescription: {
-    color: '#493A70',
+  subtitle: {
+    color: C.secondary,
     fontSize: 13,
-    lineHeight: 19,
+    marginTop: 5,
   },
-  footerSpace: {
-    height: 20,
+  headerIcon: {
+    padding: 5,
   },
-  bottomBar: {
-    height: 76,
+  summary: {
+    backgroundColor: '#F4F0FC',
+    borderRadius: 15,
+    padding: 19,
+    marginBottom: 15,
+  },
+  summaryTop: {
     flexDirection: 'row',
-    backgroundColor: COLORS.bottom,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    color: C.secondary,
+    fontSize: 10,
+    letterSpacing: 1,
+    fontWeight: '600',
+  },
+  summaryValue: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: C.primary,
+    marginTop: 8,
+  },
+  summaryDescription: {
+    fontSize: 12,
+    color: C.secondary,
+    marginTop: 3,
+  },
+  metrics: {
+    flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    paddingBottom: 5,
+    paddingVertical: 17,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+    marginBottom: 19,
   },
-  bottomItem: {
+  metric: {
     flex: 1,
     alignItems: 'center',
     gap: 5,
   },
-  bottomText: {
-    fontSize: 10,
-    color: '#99959F',
+  metricValue: {
+    color: C.text,
+    fontSize: 16,
+    fontWeight: '700',
   },
-  bottomActiveText: {
-    color: COLORS.primary,
+  metricLabel: {
+    color: C.secondary,
+    fontSize: 10,
+  },
+  metricDivider: {
+    width: 1,
+    height: 42,
+    backgroundColor: C.border,
+  },
+  addButton: {
+    backgroundColor: C.primary,
+    borderRadius: 30,
+    paddingVertical: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 29,
+  },
+  addButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
     fontWeight: '600',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 13,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: C.text,
+  },
+  count: {
+    fontSize: 11,
+    color: C.secondary,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F7F6F9',
+    borderRadius: 11,
+    paddingHorizontal: 13,
+    height: 46,
+    gap: 9,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    color: C.text,
+  },
+  filters: {
+    gap: 8,
+    paddingVertical: 15,
+  },
+  filterButton: {
+    paddingHorizontal: 17,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#F5F4F7',
+  },
+  filterActive: {
+    backgroundColor: C.primary,
+  },
+  filterText: {
+    color: C.secondary,
+    fontSize: 12,
+  },
+  filterTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  influencerCard: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 13,
+    padding: 14,
+    marginBottom: 11,
+  },
+  personRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatar: {
+    width: 43,
+    height: 43,
+    borderRadius: 22,
+    backgroundColor: C.light,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  personInfo: {
+    flex: 1,
+    marginLeft: 11,
+  },
+  personName: {
+    color: C.text,
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  username: {
+    color: C.secondary,
+    fontSize: 11,
+    marginTop: 4,
+  },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 15,
+  },
+  cardDivider: {
+    height: 1,
+    backgroundColor: C.border,
+    marginVertical: 13,
+  },
+  details: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  detailLabel: {
+    color: C.secondary,
+    fontSize: 10,
+    marginBottom: 5,
+  },
+  detailValue: {
+    color: C.text,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  commissionValue: {
+    color: C.primary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  empty: {
+    alignItems: 'center',
+    paddingVertical: 45,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    color: C.text,
+    fontWeight: '600',
+    marginTop: 15,
+  },
+  emptyDescription: {
+    fontSize: 12,
+    color: C.secondary,
+    marginTop: 7,
+    textAlign: 'center',
   },
 });
