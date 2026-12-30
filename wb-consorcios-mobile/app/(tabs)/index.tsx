@@ -1,513 +1,437 @@
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
-  Animated,
-  AppState,
+  StyleSheet,
   StatusBar,
-  Alert,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-const COLORS = {
-  background: '#FFFFFF',
-  primary: '#5426B8',
-  primaryLight: '#F0EAFE',
-  text: '#24212B',
-  secondary: '#77737F',
-  border: '#E9E7ED',
-  bottom: '#FAFAFC',
-};
-
-export default function Dashboard() {
-  const router = useRouter();
-
-  const [activeTab, setActiveTab] = useState('Resumo');
-  const [showValues, setShowValues] = useState(true);
-
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(18)).current;
-
-  // Animação de entrada e retorno ao aplicativo
-  useEffect(() => {
-    const animateScreen = () => {
-      opacity.setValue(0);
-      translateY.setValue(18);
-
-      Animated.parallel([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 650,
-          useNativeDriver: true,
-        }),
-        Animated.spring(translateY, {
-          toValue: 0,
-          speed: 1.5,
-          bounciness: 3,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    };
-
-    animateScreen();
-
-    const subscription = AppState.addEventListener(
-      'change',
-      (state) => {
-        if (state === 'active') {
-          animateScreen();
-        }
-      }
-    );
-
-    return () => subscription.remove();
-  }, []);
-
-  const navigate = (path: string) => {
-    router.push(path as any);
-  };
-
-  const tabContent = {
-    Resumo: {
-      icon: 'document-text-outline' as const,
-      title: 'Tudo começa por aqui',
-      description:
-        'Acompanhe seus clientes, propostas e resultados em um só lugar.',
-      primary: 'Cadastrar cliente',
-      secondary: 'Criar proposta',
-    },
-    Propostas: {
-      icon: 'file-tray-outline' as const,
-      title: 'Nenhuma proposta encontrada',
-      description:
-        'Suas propostas aparecerão aqui para facilitar o acompanhamento das negociações.',
-      primary: 'Nova proposta',
-      secondary: 'Cadastrar cliente',
-    },
-    Análises: {
-      icon: 'analytics-outline' as const,
-      title: 'Seus resultados aparecerão aqui',
-      description:
-        'Acompanhe o desempenho das vendas, comissões e evolução da sua equipe.',
-      primary: 'Ver propostas',
-      secondary: 'Ver comissões',
-    },
-  };
-
-  const content = tabContent[activeTab as keyof typeof tabContent];
-
+export default function HomeScreen() {
   return (
-    <View style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-      />
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
 
-      <Animated.View
-        style={[
-          styles.animatedContainer,
-          {
-            opacity,
-            transform: [{ translateY }],
-          },
-        ]}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
       >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {/* CABEÇALHO */}
-          <View style={styles.header}>
+        {/* HEADER */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Bem-vindo de volta,</Text>
+            <Text style={styles.userName}>Olá, Cliente!</Text>
+          </View>
+
+          <TouchableOpacity style={styles.profileButton}>
+            <Text style={styles.profileInitial}>C</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* RESUMO FINANCEIRO */}
+        <View style={styles.balanceCard}>
+          <Text style={styles.balanceLabel}>Total investido</Text>
+
+          <Text style={styles.balanceValue}>
+            R$ 25.000,00
+          </Text>
+
+          <View style={styles.balanceFooter}>
             <View>
-              <Text style={styles.greeting}>Olá,</Text>
-              <Text style={styles.userName}>Warllon</Text>
+              <Text style={styles.balanceInfoLabel}>Consórcios ativos</Text>
+              <Text style={styles.balanceInfoValue}>02</Text>
             </View>
 
-            <View style={styles.headerActions}>
-              <TouchableOpacity
-                onPress={() => setShowValues(!showValues)}
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name={showValues ? 'eye-outline' : 'eye-off-outline'}
-                  size={23}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() =>
-                  Alert.alert('Aparência', 'Modo escuro em breve.')
-                }
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name="moon-outline"
-                  size={23}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() =>
-                  Alert.alert('Ajuda', 'Central de ajuda em breve.')
-                }
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name="help-circle-outline"
-                  size={24}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => navigate('/clientes/novo')}
-                style={styles.headerButton}
-              >
-                <Ionicons
-                  name="add-circle-outline"
-                  size={26}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
+            <View>
+              <Text style={styles.balanceInfoLabel}>Parcelas pagas</Text>
+              <Text style={styles.balanceInfoValue}>18</Text>
             </View>
           </View>
+        </View>
 
-          {/* ABAS SUPERIORES */}
-          <View style={styles.tabs}>
-            {['Resumo', 'Propostas', 'Análises'].map((tab) => (
-              <TouchableOpacity
-                key={tab}
-                style={styles.tab}
-                onPress={() => setActiveTab(tab)}
-              >
-                <Text
-                  style={[
-                    styles.tabText,
-                    activeTab === tab && styles.activeTabText,
-                  ]}
-                >
-                  {tab}
-                </Text>
+        {/* ACESSOS RÁPIDOS */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Acesso rápido</Text>
+        </View>
 
-                <View
-                  style={[
-                    styles.tabIndicator,
-                    activeTab === tab && styles.activeIndicator,
-                  ]}
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          {/* CONTEÚDO PRINCIPAL */}
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIcon}>
-              <Ionicons
-                name={content.icon}
-                size={37}
-                color={COLORS.primary}
-              />
-            </View>
-
-            <Text style={styles.emptyTitle}>
-              {content.title}
-            </Text>
-
-            <Text style={styles.emptyDescription}>
-              {content.description}
-            </Text>
-
-            <TouchableOpacity
-              style={styles.outlineButton}
-              onPress={() => navigate('/clientes/novo')}
-            >
-              <Text style={styles.outlineButtonText}>
-                {content.primary}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => navigate('/propostas')}
-            >
-              <Text style={styles.primaryButtonText}>
-                {content.secondary}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.textButton}
-              onPress={() => navigate('/indicacoes')}
-            >
-              <Text style={styles.textButtonText}>
-                Acompanhar indicações
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={17}
-                color={COLORS.text}
-              />
-            </TouchableOpacity>
-          </View>
-
-          {/* CARD INFORMATIVO */}
-          <TouchableOpacity
-            style={styles.promoCard}
-            activeOpacity={0.9}
-            onPress={() => navigate('/comissoes')}
-          >
-            <View style={styles.promoIllustration}>
-              <Ionicons
-                name="trending-up-outline"
-                size={67}
-                color="#FFFFFF"
-              />
-            </View>
-
-            <View style={styles.promoContent}>
-              <Text style={styles.promoTitle}>
-                Acompanhe seus resultados
-              </Text>
-              <Text style={styles.promoDescription}>
-                Visualize suas vendas e acompanhe suas comissões de perto.
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          <View style={styles.footerSpace} />
-        </ScrollView>
-      </Animated.View>
-
-      {/* NAVEGAÇÃO INFERIOR */}
-      <View style={styles.bottomBar}>
-        {[
-          { title: 'Início', icon: 'home-outline', path: '/(tabs)' },
-          { title: 'Clientes', icon: 'people-outline', path: '/clientes' },
-          { title: 'Propostas', icon: 'document-text-outline', path: '/propostas' },
-          { title: 'Comissões', icon: 'wallet-outline', path: '/comissoes' },
-          { title: 'Conta', icon: 'person-outline', path: '/perfil' },
-        ].map((item, index) => (
-          <TouchableOpacity
-            key={item.title}
-            style={styles.bottomItem}
-            onPress={() => {
-              if (index === 0) return;
-              navigate(item.path);
-            }}
-          >
-            <Ionicons
-              name={item.icon as any}
-              size={23}
-              color={index === 0 ? COLORS.primary : '#99959F'}
-            />
-            <Text
-              style={[
-                styles.bottomText,
-                index === 0 && styles.bottomActiveText,
-              ]}
-            >
-              {item.title}
+        <View style={styles.quickActions}>
+          <TouchableOpacity style={styles.actionCard}>
+            <Text style={styles.actionIcon}>▤</Text>
+            <Text style={styles.actionTitle}>Meus consórcios</Text>
+            <Text style={styles.actionDescription}>
+              Consulte seus contratos
             </Text>
           </TouchableOpacity>
-        ))}
-      </View>
-    </View>
+
+          <TouchableOpacity style={styles.actionCard}>
+            <Text style={styles.actionIcon}>R$</Text>
+            <Text style={styles.actionTitle}>Pagamentos</Text>
+            <Text style={styles.actionDescription}>
+              Consulte suas parcelas
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionCard}>
+            <Text style={styles.actionIcon}>▣</Text>
+            <Text style={styles.actionTitle}>Documentos</Text>
+            <Text style={styles.actionDescription}>
+              Acesse seus arquivos
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionCard}>
+            <Text style={styles.actionIcon}>?</Text>
+            <Text style={styles.actionTitle}>Atendimento</Text>
+            <Text style={styles.actionDescription}>
+              Fale com nossa equipe
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* PRÓXIMA PARCELA */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Próxima parcela</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAll}>Ver todas</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.paymentCard}>
+          <View style={styles.paymentTop}>
+            <View>
+              <Text style={styles.paymentLabel}>Consórcio imobiliário</Text>
+              <Text style={styles.paymentContract}>Contrato #000123</Text>
+            </View>
+
+            <View style={styles.statusBadge}>
+              <Text style={styles.statusText}>Pendente</Text>
+            </View>
+          </View>
+
+          <Text style={styles.paymentValue}>R$ 850,00</Text>
+
+          <Text style={styles.dueDate}>
+            Vencimento: 15/01/2027
+          </Text>
+
+          <TouchableOpacity style={styles.paymentButton}>
+            <Text style={styles.paymentButtonText}>
+              Consultar pagamento
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* MEUS CONSÓRCIOS */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Meus consórcios</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAll}>Ver todos</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.contractCard}>
+          <View style={styles.contractIcon}>
+            <Text style={styles.contractIconText}>IM</Text>
+          </View>
+
+          <View style={styles.contractDetails}>
+            <Text style={styles.contractTitle}>Imobiliário</Text>
+            <Text style={styles.contractSubtitle}>
+              Crédito de R$ 150.000,00
+            </Text>
+            <Text style={styles.contractProgress}>
+              12 de 60 parcelas pagas
+            </Text>
+
+            <View style={styles.progressBackground}>
+              <View style={styles.progressFill} />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.contractCard}>
+          <View style={styles.contractIcon}>
+            <Text style={styles.contractIconText}>VE</Text>
+          </View>
+
+          <View style={styles.contractDetails}>
+            <Text style={styles.contractTitle}>Veículos</Text>
+            <Text style={styles.contractSubtitle}>
+              Crédito de R$ 50.000,00
+            </Text>
+            <Text style={styles.contractProgress}>
+              6 de 48 parcelas pagas
+            </Text>
+
+            <View style={styles.progressBackground}>
+              <View style={[styles.progressFill, { width: '12.5%' }]} />
+            </View>
+          </View>
+        </View>
+
+        {/* FOOTER */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            W-B Consórcios
+          </Text>
+          <Text style={styles.footerSubtext}>
+            Seu futuro começa com planejamento.
+          </Text>
+        </View>
+
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  animatedContainer: {
-    flex: 1,
+    backgroundColor: '#F5F7FA',
   },
   scrollContent: {
-    paddingBottom: 15,
-  },
-  header: {
-    paddingTop: 58,
-    paddingHorizontal: 25,
-    paddingBottom: 29,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  greeting: {
-    fontSize: 17,
-    color: COLORS.text,
-  },
-  userName: {
-    fontSize: 20,
-    color: COLORS.text,
-    fontWeight: '500',
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 15,
-  },
-  headerButton: {
-    padding: 2,
-  },
-  tabs: {
-    flexDirection: 'row',
-    marginHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 17,
-  },
-  tabText: {
-    fontSize: 16,
-    color: COLORS.secondary,
-  },
-  activeTabText: {
-    color: COLORS.text,
-    fontWeight: '600',
-  },
-  tabIndicator: {
-    position: 'absolute',
-    bottom: -1,
-    width: '100%',
-    height: 2,
-  },
-  activeIndicator: {
-    backgroundColor: COLORS.primary,
-  },
-  emptyState: {
-    alignItems: 'center',
-    paddingHorizontal: 30,
-    paddingTop: 52,
+    paddingHorizontal: 22,
+    paddingTop: 15,
     paddingBottom: 35,
   },
-  emptyIcon: {
-    width: 86,
-    height: 86,
-    borderRadius: 43,
-    backgroundColor: COLORS.primaryLight,
-    justifyContent: 'center',
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 25,
   },
-  emptyTitle: {
-    fontSize: 21,
-    lineHeight: 28,
-    color: COLORS.text,
-    textAlign: 'center',
-    fontWeight: '500',
-    marginBottom: 16,
+  greeting: {
+    fontSize: 13,
+    color: '#788795',
   },
-  emptyDescription: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: COLORS.secondary,
-    textAlign: 'center',
-    marginBottom: 26,
+  userName: {
+    fontSize: 23,
+    fontWeight: '700',
+    color: '#172B3A',
+    marginTop: 4,
   },
-  outlineButton: {
-    borderWidth: 1.3,
-    borderColor: COLORS.primary,
-    borderRadius: 30,
-    paddingVertical: 13,
-    paddingHorizontal: 30,
-    minWidth: 220,
+  profileButton: {
+    width: 45,
+    height: 45,
+    borderRadius: 23,
+    backgroundColor: '#174A68',
     alignItems: 'center',
-    marginBottom: 12,
+    justifyContent: 'center',
   },
-  outlineButtonText: {
-    color: COLORS.text,
-    fontSize: 15,
-  },
-  primaryButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 30,
-    paddingVertical: 14,
-    paddingHorizontal: 30,
-    minWidth: 220,
-    alignItems: 'center',
-  },
-  primaryButtonText: {
+  profileInitial: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '500',
+    fontSize: 18,
+    fontWeight: '700',
   },
-  textButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 22,
-    gap: 7,
+  balanceCard: {
+    backgroundColor: '#174A68',
+    padding: 22,
+    borderRadius: 18,
+    marginBottom: 30,
   },
-  textButtonText: {
-    color: COLORS.text,
+  balanceLabel: {
+    color: '#C8D8E3',
     fontSize: 14,
   },
-  promoCard: {
-    marginHorizontal: 24,
-    marginTop: 10,
-    minHeight: 155,
+  balanceValue: {
+    color: '#FFFFFF',
+    fontSize: 29,
+    fontWeight: '700',
+    marginTop: 9,
+    marginBottom: 25,
+  },
+  balanceFooter: {
     flexDirection: 'row',
-    backgroundColor: '#D8CCFA',
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  promoIllustration: {
-    width: '37%',
-    backgroundColor: '#7445D5',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  promoContent: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 16,
-  },
-  promoTitle: {
-    color: '#33205F',
-    fontSize: 17,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  promoDescription: {
-    color: '#493A70',
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  footerSpace: {
-    height: 20,
-  },
-  bottomBar: {
-    height: 76,
-    flexDirection: 'row',
-    backgroundColor: COLORS.bottom,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    justifyContent: 'space-around',
+    borderTopColor: '#426982',
+    paddingTop: 17,
+    gap: 45,
+  },
+  balanceInfoLabel: {
+    color: '#C8D8E3',
+    fontSize: 12,
+  },
+  balanceInfoValue: {
+    color: '#FFFFFF',
+    fontSize: 19,
+    fontWeight: '700',
+    marginTop: 5,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 5,
+    marginBottom: 15,
+    marginTop: 5,
   },
-  bottomItem: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 5,
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#172B3A',
   },
-  bottomText: {
-    fontSize: 10,
-    color: '#99959F',
-  },
-  bottomActiveText: {
-    color: COLORS.primary,
+  seeAll: {
+    fontSize: 13,
+    color: '#174A68',
     fontWeight: '600',
+  },
+  quickActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginBottom: 28,
+  },
+  actionCard: {
+    width: '48%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 13,
+    padding: 15,
+    marginBottom: 12,
+    minHeight: 125,
+    borderWidth: 1,
+    borderColor: '#EDF0F3',
+  },
+  actionIcon: {
+    color: '#174A68',
+    fontSize: 22,
+    fontWeight: '700',
+    marginBottom: 12,
+  },
+  actionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#253746',
+  },
+  actionDescription: {
+    fontSize: 11,
+    color: '#8996A1',
+    marginTop: 5,
+  },
+  paymentCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 15,
+    padding: 18,
+    marginBottom: 28,
+    borderWidth: 1,
+    borderColor: '#EDF0F3',
+  },
+  paymentTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  paymentLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#253746',
+  },
+  paymentContract: {
+    fontSize: 12,
+    color: '#8996A1',
+    marginTop: 5,
+  },
+  statusBadge: {
+    backgroundColor: '#FFF3DC',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  statusText: {
+    fontSize: 11,
+    color: '#B7791F',
+    fontWeight: '600',
+  },
+  paymentValue: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#172B3A',
+    marginTop: 22,
+  },
+  dueDate: {
+    color: '#8996A1',
+    fontSize: 12,
+    marginTop: 5,
+  },
+  paymentButton: {
+    backgroundColor: '#174A68',
+    height: 45,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 20,
+  },
+  paymentButtonText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  contractCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 16,
+    flexDirection: 'row',
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#EDF0F3',
+  },
+  contractIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 11,
+    backgroundColor: '#EAF1F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 13,
+  },
+  contractIconText: {
+    color: '#174A68',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  contractDetails: {
+    flex: 1,
+  },
+  contractTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#253746',
+  },
+  contractSubtitle: {
+    color: '#71808C',
+    fontSize: 12,
+    marginTop: 5,
+  },
+  contractProgress: {
+    color: '#8996A1',
+    fontSize: 11,
+    marginTop: 12,
+  },
+  progressBackground: {
+    height: 5,
+    backgroundColor: '#E8EDF1',
+    borderRadius: 5,
+    marginTop: 7,
+  },
+  progressFill: {
+    width: '20%',
+    height: 5,
+    backgroundColor: '#174A68',
+    borderRadius: 5,
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: 25,
+  },
+  footerText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#174A68',
+  },
+  footerSubtext: {
+    fontSize: 11,
+    color: '#8996A1',
+    marginTop: 5,
   },
 });
